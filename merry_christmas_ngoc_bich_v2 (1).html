@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090509">
+<title>Merry Christmas, Ngọc Bích</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#08060a;overflow:hidden}
+body{display:grid;place-items:center;font-family:Georgia,serif}
+#stage{position:relative;width:min(100vw,56.25vh);height:min(177.78vw,100vh);max-height:100dvh;background:#10080d;overflow:hidden;box-shadow:0 0 45px #000}
+canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+#ui{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 18px max(25px,env(safe-area-inset-bottom));pointer-events:none}
+#hint{color:#f2d9b2;text-shadow:0 2px 5px #000;font:12px Arial;letter-spacing:2px;opacity:0;transition:opacity 1s;margin-bottom:14px}
+button{pointer-events:auto;border:1px solid #e6c47b;background:#421b27;color:#ffedc8;border-radius:30px;padding:12px 22px;font-size:14px;box-shadow:0 0 18px #dca65355}
+#buttons{display:flex;gap:10px;opacity:0;transition:opacity 1s}
+#letter{display:none;position:absolute;inset:0;background:#08060aeF;place-items:center;padding:22px;z-index:3}
+#letter.open{display:grid}
+.paper{max-width:420px;background:#f2dfbd;color:#562d2b;border:5px double #a56e4c;padding:25px 22px;text-align:center;box-shadow:0 0 35px #d99d58aa}
+.paper h2{margin:5px 0 16px;color:#902b3b}.paper p{line-height:1.65;font-size:15px}.sign{font-style:italic;color:#902b3b;font-size:18px}
+#letter button{margin-top:10px}
+</style>
+</head>
+<body><main id="stage"><canvas id="art" width="480" height="854"></canvas>
+<div id="ui"><div id="hint">MỘT MÓN QUÀ NHỎ DÀNH RIÊNG CHO NGỌC BÍCH ♡</div><div id="buttons"><button id="open">Mở lời nhắn ♡</button><button id="replay">Xem lại ↻</button></div></div>
+<section id="letter"><div class="paper"><div style="font-size:27px">🎄 ✨ ❤️ ✨ 🎄</div><h2>Gửi Ngọc Bích</h2>
+<p>Chúc em một mùa Giáng Sinh thật ấm áp, bình an và ngập tràn niềm vui.</p>
+<p>Mong rằng những điều dịu dàng nhất sẽ luôn tìm đến em. Cảm ơn em vì đã xuất hiện trong cuộc sống của anh và tạo nên những khoảnh khắc thật đáng nhớ.</p>
+<p>Anh mong món quà nhỏ này có thể khiến em mỉm cười. Chúc em luôn hạnh phúc, luôn được yêu thương và có một mùa Noel thật tuyệt vời. ❤️</p>
+<div class="sign">Thương em,<br>Bảo ♡</div><button id="close">Đóng thư</button></div></section>
+</main>
+<script>
+const c=document.getElementById('art'),ctx=c.getContext('2d'),W=480,H=854;
+let start=performance.now(),reduced=false;
+const reveal={window:2.2,fire:7.2,wreath:12.5,tree:17.5,rug:21.5,gifts:27.5,words:39.5};
+function rect(x,y,w,h,col){ctx.fillStyle=col;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+function line(x,y,x2,y2,col,width=2){ctx.strokeStyle=col;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke()}
+function text(t,x,y,font,col,shadow){ctx.font=font;ctx.textAlign='center';ctx.fillStyle=col;if(shadow){ctx.shadowColor=shadow;ctx.shadowBlur=14}ctx.fillText(t,x,y);ctx.shadowBlur=0}
+function brickWall(){
+ rect(0,0,W,H,'#160b12');
+ for(let x=0;x<W;x+=12){rect(x,0,2,H,'#24101a');}
+ for(let y=0;y<H;y+=31){rect(0,y,W,2,'#211018');}
+ for(let y=0;y<H;y+=62){for(let x=(y/62%2)*12;x<W;x+=24)rect(x,y,2,31,'#24111a')}
+ // warm central wall bloom
+ let g=ctx.createRadialGradient(250,470,30,250,470,330);g.addColorStop(0,'#3a171b66');g.addColorStop(1,'#08060a00');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+}
+function drawWindow(t){
+ // window and wooden frame
+ rect(40,190,82,174,'#642b2d');rect(46,197,70,160,'#101d36');
+ rect(51,202,60,150,'#152a48');
+ // night sky pixels
+ for(let i=0;i<14;i++){let x=54+(i*31%55),y=211+(i*47%126);rect(x,y,2,2,'#d8d9c9')}
+ rect(91,220,13,13,'#fff0c6');rect(96,216,10,13,'#152a48');
+ rect(78,197,4,160,'#874237');rect(46,270,70,5,'#874237');rect(40,190,82,7,'#9a4d36');rect(40,357,82,7,'#71362e');
+ // curtain edge
+ rect(38,197,5,160,'#a03b40');rect(119,197,4,160,'#a03b40');
+ // snow outside
+ for(let i=0;i<9;i++){let yy=(t*18+i*31)%145;rect(53+(i*19%54),205+yy,2,3,'#dce8ed')}
+}
+function drawFireplace(t){
+ // mantel
+ rect(134,354,216,15,'#9a5937');rect(140,349,204,5,'#e0b06c');rect(149,369,184,12,'#a44f37');
+ // brick pillars
+ for(let side of [0,1]){let x=side?310:151;rect(x,375,24,178,'#9a4331');for(let y=380;y<550;y+=24){rect(x,y,24,3,'#d17d4d');rect(x+(Math.floor(y/24)%2?10:0),y+3,3,20,'#612c28')}}
+ // lintel and hearth
+ rect(149,548,186,12,'#9e4a35');rect(140,558,204,9,'#d59a5b');
+ // fire opening
+ rect(178,382,130,166,'#080609');rect(184,388,118,154,'#13090b');
+ // flame layers
+ let f=Math.sin(t*8)*7, f2=Math.cos(t*6)*5;
+ ctx.save();ctx.translate(0,f);
+ ctx.fillStyle='#bd331c';ctx.beginPath();ctx.moveTo(205,541);ctx.quadraticCurveTo(184,487,220,447);ctx.quadraticCurveTo(219,478,240,460);ctx.quadraticCurveTo(247,416,266,407);ctx.quadraticCurveTo(260,465,290,480);ctx.quadraticCurveTo(307,510,286,541);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#ff7923';ctx.beginPath();ctx.moveTo(218,541);ctx.quadraticCurveTo(206,497,239,472);ctx.quadraticCurveTo(234,504,258,474);ctx.quadraticCurveTo(280,452,279,492);ctx.quadraticCurveTo(298,521,277,541);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#ffd65e';ctx.beginPath();ctx.moveTo(239,541);ctx.quadraticCurveTo(225,508,254,485);ctx.quadraticCurveTo(249,515,270,500);ctx.quadraticCurveTo(282,526,265,541);ctx.closePath();ctx.fill();
+ ctx.restore();
+ // glow
+ let glow=ctx.createRadialGradient(244,475,12,244,475,155);glow.addColorStop(0,'#ff812b22');glow.addColorStop(1,'#ff812b00');ctx.fillStyle=glow;ctx.fillRect(100,350,280,270);
+ // little candle decor
+ rect(165,330,9,20,'#f1d9a0');rect(168,323,3,8,'#ffcc68');rect(310,331,9,19,'#f1d9a0');rect(313,324,3,8,'#ffcc68');
+}
+function drawWreath(t){
+ ctx.save();ctx.translate(244,300);
+ for(let i=0;i<24;i++){let a=i*Math.PI*2/24;let x=Math.cos(a)*27,y=Math.sin(a)*27;ctx.fillStyle=i%2?'#176b43':'#23804b';ctx.beginPath();ctx.ellipse(x,y,8,4,a,0,Math.PI*2);ctx.fill()}
+ ctx.beginPath();ctx.arc(0,0,25,0,Math.PI*2);ctx.strokeStyle='#174c32';ctx.lineWidth=5;ctx.stroke();
+ // red bow
+ ctx.fillStyle='#b82e3d';ctx.beginPath();ctx.moveTo(-5,29);ctx.lineTo(-22,39);ctx.lineTo(-15,20);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(5,29);ctx.lineTo(22,39);ctx.lineTo(15,20);ctx.closePath();ctx.fill();
+ for(let i=0;i<4;i++){let a=t*1.5+i*1.57;rect(Math.cos(a)*28-2,Math.sin(a)*28-2,4,4,'#f4d77a')}
+ ctx.restore();
+}
+function drawTree(t){
+ // star
+ text('✦',408,295,'30px Georgia','#ffe58a','#ffd45b');
+ const layers=[{y:325,w:44,h:68},{y:366,w:61,h:78},{y:414,w:79,h:87},{y:466,w:96,h:88}];
+ layers.forEach((p,i)=>{ctx.fillStyle=i%2?'#12613e':'#187047';ctx.beginPath();ctx.moveTo(408,p.y);ctx.lineTo(408-p.w,p.y+p.h);ctx.lineTo(408+p.w,p.y+p.h);ctx.closePath();ctx.fill();ctx.strokeStyle='#26905a';ctx.lineWidth=3;ctx.stroke()});
+ rect(398,548,20,35,'#75452b');
+ // strings of lights
+ for(let i=0;i<17;i++){let y=344+i*12;let spread=16+i*4;let x=408+Math.sin(i*.8+t*.55)*spread;let colors=['#f4d66c','#d74c4d','#74c6a0','#e9a94f'];rect(x,y,5,5,colors[i%4]);if(i%3===0){ctx.shadowColor=colors[i%4];ctx.shadowBlur=9;rect(x,y,4,4,colors[i%4]);ctx.shadowBlur=0}}
+}
+function drawRug(){
+ ctx.fillStyle='#6f1d2a';ctx.beginPath();ctx.ellipse(240,674,157,34,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#d19b59';ctx.lineWidth=4;ctx.stroke();ctx.beginPath();ctx.ellipse(240,674,144,25,0,0,Math.PI*2);ctx.strokeStyle='#bd7548';ctx.lineWidth=2;ctx.stroke();
+}
+function drawGifts(){
+ const gifts=[[356,562,'#a72e3e'],[398,572,'#1b704b'],[344,592,'#d39b47']];
+ gifts.forEach(([x,y,col],i)=>{rect(x,y,36,29,col);rect(x+15,y,6,29,'#f1d17b');rect(x-2,y-4,40,6,'#e8c879');rect(x+12,y-10,8,8,'#e8c879')});
+}
+function drawFloor(){rect(0,715,W,139,'#1c1018');for(let x=0;x<W;x+=36){rect(x,718,2,136,'#321b20')}rect(0,714,W,5,'#75412e')}
+function draw(t){
+ ctx.clearRect(0,0,W,H);brickWall();drawFloor();
+ if(t>reveal.window)drawWindow(t);
+ if(t>reveal.fire)drawFireplace(t);
+ if(t>reveal.wreath)drawWreath(t);
+ if(t>reveal.tree)drawTree(t);
+ if(t>reveal.rug)drawRug();
+ if(t>reveal.gifts)drawGifts();
+ // title written in gradually
+ if(t>reveal.words){
+  let p=Math.min(1,(t-reveal.words)/7);
+  ctx.save();ctx.beginPath();ctx.rect(0,0,480*p,150);ctx.clip();
+  text('Merry Christmas',240,143,'italic bold 39px cursive','#e5c45f','#f3c95b');
+  ctx.restore();
+ }
+ // snow drift only in scene, gentle
+ for(let i=0;i<20;i++){let x=(i*83+Math.sin(t*.35+i)*14)%480,y=(t*13+i*47)%854;rect(x,y,2,2,'#ffffff66')}
+}
+function loop(now){let t=(now-start)/1000;draw(t);if(t>reveal.words+8){document.getElementById('hint').style.opacity=1;document.getElementById('buttons').style.opacity=1}requestAnimationFrame(loop)}
+document.getElementById('open').onclick=()=>document.getElementById('letter').classList.add('open');
+document.getElementById('close').onclick=()=>document.getElementById('letter').classList.remove('open');
+document.getElementById('replay').onclick=()=>{start=performance.now();document.getElementById('hint').style.opacity=0;document.getElementById('buttons').style.opacity=0};
+requestAnimationFrame(loop);
+</script></body></html>
